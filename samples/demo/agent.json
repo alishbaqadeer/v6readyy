@@ -1,0 +1,20 @@
+{
+  "agent": "v6ready-discover",
+  "schema": 1,
+  "collected_at": "2026-12-20T10:00:00Z",
+  "host": {"name": "staff-laptop", "os": "Linux"},
+  "interfaces": [
+    {"name": "wlan0", "mac": "3c:22:fb:10:20:30", "up": true,
+     "ipv4": ["192.168.10.57/24"],
+     "ipv6": ["fe80::3e22:fbff:fe10:2030/64"]}
+  ],
+  "gateways": {"ipv4": "192.168.10.1", "ipv6": ""},
+  "neighbors": [
+    {"ip": "192.168.10.1", "mac": "00:1b:54:aa:00:01", "state": "REACHABLE"},
+    {"ip": "fe80::1", "mac": "00:1b:54:aa:00:01", "state": "STALE"},
+    {"ip": "192.168.10.80", "mac": "a4:5e:60:00:00:80", "state": "STALE"},
+    {"ip": "192.168.10.81", "mac": "a4:5e:60:00:00:81", "state": "STALE"}
+  ],
+  "sweep": ["192.168.10.1", "192.168.10.2", "192.168.10.80", "192.168.10.81"],
+  "configs": []
+}

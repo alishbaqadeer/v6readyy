@@ -1,0 +1,6 @@
+device,kind,interface,ipv4,ipv6,status,description
+CORE-SW1,switch,Vlan10,192.168.10.2/24,2001:db8:1000:10::2/64,up,Staff SVI
+CORE-SW1,switch,Vlan20,10.20.0.2/22,,up,Servers SVI
+CORE-SW1,switch,Vlan99,192.168.99.2/24,,up,Management
+FILE-SRV,server,eth0,10.20.0.10/22,,up,File server
+WEB-SRV,server,eth0,10.20.0.20/22,2001:db8:1000:20::20/64,up,Web server

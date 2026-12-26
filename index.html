@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>V6READY: IPv6 readiness and dual-stack planning</title>
+<style>
+:root{--bg:#f4f2ee;--fg:#1d1d1b;--mut:#6a665e;--rule:#cfcac0;--ac:#8a3b12;--ok:#2f6b3a;--wn:#8a6100;--er:#a22a1f;--pn:#ebe8e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171716;--fg:#e6e3dc;--mut:#9a958a;--rule:#3a3935;--ac:#e0a070;--ok:#7fc08a;--wn:#d9b050;--er:#ef8a7e;--pn:#201f1d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171716;--fg:#e6e3dc;--mut:#9a958a;--rule:#3a3935;--ac:#e0a070;--ok:#7fc08a;--wn:#d9b050;--er:#ef8a7e;--pn:#201f1d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:20px 16px 40px}
+h1{font:600 22px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.sub{color:var(--mut);margin:4px 0 16px}
+nav{display:flex;gap:0;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:8px 12px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--ac)}
+section{display:none;padding-top:14px}section.on{display:block}
+p.h{color:var(--mut);margin:0 0 8px;font-size:14px}
+textarea,input[type=text]{width:100%;box-sizing:border-box;background:var(--pn);color:var(--fg);border:1px solid var(--rule);border-radius:2px;padding:8px;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+textarea{min-height:130px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 3px}
+.btn{margin-top:10px;background:var(--fg);color:var(--bg);border:0;border-radius:2px;padding:7px 14px;font:inherit;cursor:pointer}
+.out{margin-top:16px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--mut);font-weight:600}
+td.m,.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.ok{color:var(--ok)}.wn{color:var(--wn)}.er{color:var(--er)}
+.sum{margin:0 0 8px;font-weight:600}
+.f{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.f b{min-width:52px;font:600 12px ui-monospace,monospace;padding-top:2px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:4px 8px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.step small{display:block;color:var(--mut)}
+.step input[type=text]{grid-column:2;padding:4px 6px}
+foot{display:block;margin-top:28px;color:var(--mut);font-size:12px}
+</style></head>
+<body><main>
+<h1>V6READY</h1>
+<p class="sub">IPv6 readiness and dual-stack planning. Everything runs in your browser; nothing is uploaded.</p>
+<nav role="tablist" id="tabs"></nav>
+
+<section id="s0"><p class="h">One entry per line: <span class="m">label, address/prefix</span> (label optional). Lines starting with # are ignored.</p>
+<textarea id="i1" maxlength="30000" spellcheck="false">Office LAN, 192.168.10.0/24
+Servers, 10.20.0.0/22
+Guest wifi, 192.168.30.5/24
+Office LAN v6, 2001:db8:1000:10::/64
+Servers v6, 2001:db8:1000:20::/64
+Mgmt v6, 2001:db8:1000:30::/80
+Lab ULA, fd12:3456:789a::/48
+Overlap test, 2001:db8:1000:10::/60</textarea>
+<button class="btn" id="b1">Check plan</button><div class="out" id="o1"></div></section>
+
+<section id="s1"><p class="h">Give a site prefix (/48 to /64) and your IPv4 subnets. Each subnet gets its own /64, allocated in order.</p>
+<label for="pfx">IPv6 site prefix</label><input type="text" id="pfx" maxlength="60" value="2001:db8:1000::/48" spellcheck="false">
+<label for="i2">IPv4 subnets (name, address/prefix)</label>
+<textarea id="i2" maxlength="30000" spellcheck="false">Staff, 192.168.10.0/24
+Servers, 10.20.0.0/22
+Guest, 192.168.30.0/24
+Lab, 10.99.0.0/24</textarea>
+<button class="btn" id="b2">Build dual-stack map</button><div class="out" id="o2"></div></section>
+
+<section id="s2"><p class="h">Tick steps off and add notes. Progress is saved in this browser only.</p>
+<div id="steps"></div><button class="btn" id="b3">Generate text report</button>
+<label for="exp">Report</label><textarea id="exp" readonly></textarea></section>
+
+<section id="s3"><p class="h">Paste a Cisco-style running config. Checks IPv6 routing, address syntax, prefix lengths, dual-stack coverage and ICMPv6 filtering.</p>
+<textarea id="i4" maxlength="60000" spellcheck="false" style="min-height:220px">ipv6 unicast-routing
+!
+interface GigabitEthernet0/0
+ ip address 192.168.10.1 255.255.255.0
+ ipv6 address 2001:db8:1000:10::1/64
+!
+interface GigabitEthernet0/1
+ ip address 10.20.0.1 255.255.252.0
+!
+interface GigabitEthernet0/2
+ ip address 192.168.30.1 255.255.255.0
+ ipv6 address 2001:db8:1000:30::1/80
+!
+ipv6 access-list EDGE-IN
+ deny icmp any any
+ permit tcp any any eq 443
+ deny ipv6 any any</textarea>
+<button class="btn" id="b4">Validate config</button><div class="out" id="o4"></div></section>
+
+<foot>Runs locally: no network requests, no cookies, no third-party scripts.</foot>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+const ALL=(1n<<128n)-1n;
+function p4(s){const m=/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(s);if(!m)return null;let v=0n;for(let i=1;i<5;i++){if((m[i].length>1&&m[i][0]==='0')||+m[i]>255)return null;v=(v<<8n)|BigInt(m[i])}return v}
+function p6(s){if(!/^[0-9a-fA-F:]{2,39}$/.test(s)||s.includes(':::'))return null;const d=s.split('::');if(d.length>2)return null;const h=d[0]?d[0].split(':'):[];const t=d.length==2&&d[1]?d[1].split(':'):[];let g;if(d.length==1){if(h.length!=8)return null;g=h}else{if(h.length+t.length>7)return null;g=h.concat(Array(8-h.length-t.length).fill('0'),t)}let v=0n;for(const x of g){if(!/^[0-9a-fA-F]{1,4}$/.test(x))return null;v=(v<<16n)|BigInt('0x'+x)}return v}
+function f6(v){const g=[];for(let i=7;i>=0;i--)g.push(Number((v>>BigInt(i*16))&0xffffn).toString(16));let bs=-1,bl=0;for(let i=0;i<8;){if(g[i]==='0'){let j=i;while(j<8&&g[j]==='0')j++;if(j-i>bl&&j-i>1){bs=i;bl=j-i}i=j}else i++}return bs<0?g.join(':'):g.slice(0,bs).join(':')+'::'+g.slice(bs+bl).join(':')}
+function f4(v){return[24,16,8,0].map(s=>Number((v>>BigInt(s))&255n)).join('.')}
+function cidr(s){s=s.trim();const m=/^([^\/]+)\/(\d{1,3})$/.exec(s);if(!m)return{err:'Expected address/prefix'};const p=+m[2],f=m[1].includes(':')?6:4,bits=f==6?128:32;const a=f==6?p6(m[1]):p4(m[1]);if(a===null)return{err:'Invalid IPv'+f+' address'};if(p>bits)return{err:'Prefix too long for IPv'+f+' (max '+bits+')'};const hm=(1n<<BigInt(bits-p))-1n;const net=a&~hm&((1n<<BigInt(bits))-1n);return{f,bits,p,a,net,end:net|hm,host:a!==net}}
+const fmt=c=>(c.f==6?f6(c.net):f4(c.net))+'/'+c.p;
+const R6=[['::1',128,'loopback'],['::',128,'unspecified'],['fe80::',10,'link-local'],['fc00::',7,'ULA (private)'],['ff00::',8,'multicast'],['2001:db8::',32,'documentation'],['2000::',3,'global unicast']];
+const R4=[['10.0.0.0',8,'private'],['172.16.0.0',12,'private'],['192.168.0.0',16,'private'],['127.0.0.0',8,'loopback'],['169.254.0.0',16,'link-local'],['100.64.0.0',10,'CGNAT space'],['192.0.2.0',24,'documentation'],['198.51.100.0',24,'documentation'],['203.0.113.0',24,'documentation'],['224.0.0.0',4,'multicast']];
+function cls(c){for(const[b,p,n]of(c.f==6?R6:R4)){const a=c.f==6?p6(b):p4(b),sh=BigInt(c.bits-p);if(c.p>=p&&(c.net>>sh)==(a>>sh))return n}return c.f==6?'unallocated':'public'}
+function lines(id,max){return $(id).value.split('\n').map(x=>x.trim()).filter(x=>x&&x[0]!=='#').slice(0,max)}
+function split(l){const i=l.lastIndexOf(',');return i<0?['',l]:[l.slice(0,i).trim().slice(0,60),l.slice(i+1).trim()]}
+
+function runCheck(){
+ const out=$('o1');out.replaceChildren();const rows=[];
+ for(const l of lines('i1',500)){const[lab,txt]=split(l);const c=cidr(txt);const r={lab,txt,c,n:[],lv:'ok'};
+  const w=m=>{r.n.push(m);if(r.lv=='ok')r.lv='wn'};
+  if(c.err){r.n.push(c.err);r.lv='er'}else{
+   r.k=cls(c);
+   if(c.host)w('Host bits set; network is '+fmt(c));
+   if(c.f==6){
+    if(c.p>64&&c.p<127)w('Longer than /64 breaks SLAAC');
+    if(c.p==127)r.n.push('Point-to-point link (RFC 6164)');
+    if(c.p<48)w('Shorter than /48: an allocation, not a site or subnet');
+    if(r.k=='documentation')w('Documentation range, not routable');
+    if(r.k=='link-local'||r.k=='multicast'||r.k=='loopback')w('Not valid for LAN planning');
+   }else if(r.k=='documentation'||r.k=='loopback')w('Not valid for LAN planning')}
+  rows.push(r)}
+ for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){const a=rows[i].c,b=rows[j].c;if(a.err||b.err||a.f!=b.f)continue;if(a.net<=b.end&&b.net<=a.end){for(const[x,y]of[[i,j],[j,i]]){rows[x].n.push('Overlaps row '+(y+1));rows[x].lv='er'}}}
+ const n4=rows.filter(r=>r.c.f==4&&!r.c.err).length,n6=rows.filter(r=>r.c.f==6&&!r.c.err).length,bad=rows.filter(r=>r.lv=='er').length;
+ out.appendChild(el('p','IPv4 entries: '+n4+'   IPv6 entries: '+n6+'   Errors: '+bad,'sum'));
+ if(n4&&n6<n4)out.appendChild(el('p','Only '+n6+' IPv6 subnet(s) for '+n4+' IPv4 subnet(s): dual-stack coverage is incomplete.','wn'));
+ const t=el('table'),h=el('tr');['#','Label','Input','Network','Type','Result'].forEach(x=>h.appendChild(el('th',x)));t.appendChild(h);
+ rows.forEach((r,i)=>{const tr=el('tr');tr.appendChild(el('td',i+1));tr.appendChild(el('td',r.lab));tr.appendChild(el('td',r.txt,'m'));tr.appendChild(el('td',r.c.err?'':fmt(r.c),'m'));tr.appendChild(el('td',r.k||''));tr.appendChild(el('td',r.n.length?r.n.join('; '):'OK',r.lv));t.appendChild(tr)});
+ out.appendChild(t)}
+
+function runPlan(){
+ const out=$('o2');out.replaceChildren();const pf=cidr($('pfx').value);
+ const fail=m=>out.appendChild(el('p',m,'er'));
+ if(pf.err)return fail('Prefix: '+pf.err);if(pf.f!=6)return fail('Site prefix must be IPv6.');if(pf.p>64)return fail('Site prefix must be /64 or shorter.');
+ const L=lines('i2',500),max=1n<<BigInt(64-pf.p);
+ if(BigInt(L.length)>max)return fail('A /'+pf.p+' only holds '+max+' /64 subnets; you listed '+L.length+'.');
+ const t=el('table'),h=el('tr');['Name','IPv4','Subnet ID','IPv6 /64','Hosts (v4)'].forEach(x=>h.appendChild(el('th',x)));t.appendChild(h);
+ L.forEach((l,i)=>{const[n,txt]=split(l),c=cidr(txt),tr=el('tr');tr.appendChild(el('td',n));
+  if(c.err||c.f!=4){tr.appendChild(el('td',c.err||'Not an IPv4 subnet','er'));for(let k=0;k<3;k++)tr.appendChild(el('td',''))}
+  else{const s=pf.net|(BigInt(i)<<64n);tr.appendChild(el('td',fmt(c),'m'));tr.appendChild(el('td',i.toString(16).padStart(4,'0'),'m'));tr.appendChild(el('td',f6(s)+'/64','m'));tr.appendChild(el('td',c.p>=31?'n/a':String((1n<<BigInt(32-c.p))-2n)))}
+  t.appendChild(tr)});
+ out.appendChild(t);out.appendChild(el('p','Each /64 holds 2^64 addresses, so host counts only matter on the IPv4 side. Reserve unused subnet IDs for growth.','p h'))}
+
+const STEPS=[['Inventory','List every host, router, firewall and application; mark which support IPv6.'],['Obtain prefix','Get a /48 (or /56) from the ISP or RIR, or pick a ULA /48 for the lab.'],['Address plan','One /64 per VLAN, recorded in the address plan.'],['Routing','Enable IPv6 routing; add static routes or OSPFv3; set the default route.'],['Host configuration','Choose SLAAC, stateless DHCPv6 or stateful DHCPv6 per segment.'],['DNS','Publish AAAA and ip6.arpa records; confirm resolvers work over IPv6.'],['Firewall','Mirror the IPv4 policy; permit required ICMPv6 (types 1, 2, 3, 4, 128, 129, 133 to 136).'],['Dual-stack testing','Ping, traceroute and curl with -4 and -6 from each segment.'],['Monitoring','Add IPv6 to SNMP, flow export and logging; watch neighbor table size.'],['Transition aids','If IPv6-only segments are planned, deploy and test NAT64/DNS64.'],['Review','Record changes, rollback plan and sign-off.']];
+const KEY='v6ready.steps';let st={};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');STEPS.forEach((_,i)=>{const e=j[i];if(e&&typeof e.d=='boolean'&&typeof e.n=='string')st[i]={d:e.d,n:e.n.slice(0,300)}})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function drawSteps(){const box=$('steps');box.replaceChildren();STEPS.forEach((s,i)=>{st[i]=st[i]||{d:false,n:''};const d=el('div',null,'step'),cb=el('input');cb.type='checkbox';cb.checked=st[i].d;cb.id='c'+i;cb.onchange=()=>{st[i].d=cb.checked;save()};const lb=el('label');lb.htmlFor='c'+i;lb.style.cssText='margin:0;color:var(--fg)';lb.appendChild(el('b',(i+1)+'. '+s[0]));lb.appendChild(el('small',s[1]));const nt=el('input');nt.type='text';nt.maxLength=300;nt.placeholder='Notes';nt.value=st[i].n;nt.oninput=()=>{st[i].n=nt.value;save()};d.append(cb,lb,nt);box.appendChild(d)})}
+function report(){const done=STEPS.filter((_,i)=>st[i].d).length;let r='IPv4 to IPv6 transition: '+done+'/'+STEPS.length+' steps done\n\n';STEPS.forEach((s,i)=>{r+='['+(st[i].d?'x':' ')+'] '+(i+1)+'. '+s[0]+(st[i].n?'\n      '+st[i].n:'')+'\n'});$('exp').value=r}
+
+function runCfg(){
+ const out=$('o4');out.replaceChildren();const F=[];const add=(lv,n,m)=>F.push([lv,n,m]);
+ const L=$('i4').value.split('\n').slice(0,2000);let ifc=null,uni=false,anyV6=false,permitIcmp=false;const ifs=[];
+ const fin=()=>{if(ifc&&ifc.v4&&!ifc.v6&&!/^(loop|lo)/i.test(ifc.name))add('wn',ifc.line,ifc.name+' is IPv4-only (no dual-stack)')};
+ L.forEach((raw,k)=>{const l=raw.trim(),n=k+1;
+  if(/^ipv6\s+unicast-routing/i.test(l))uni=true;
+  if(/^permit\s+icmp/i.test(l))permitIcmp=true;
+  let m=/^interface\s+(\S{1,40})/i.exec(l);if(m){fin();ifc={name:m[1],line:n,v4:false,v6:false};return}
+  if(l==='!')return;
+  if(ifc&&(m=/^ip address\s+(\S+)\s+(\S+)/i.exec(l))){ifc.v4=true;const a=p4(m[1]),mk=p4(m[2]);if(a===null||mk===null)add('er',n,'Invalid IPv4 address or mask');else{const inv=(~mk)&0xffffffffn;if(((inv+1n)&inv)!==0n)add('er',n,'Mask is not contiguous')}}
+  if(ifc&&(m=/^ipv6 address\s+(\S+)/i.exec(l))){ifc.v6=true;anyV6=true;const c=cidr(m[1]);
+   if(c.err||c.f!=6)add('er',n,'Bad IPv6 address: '+(c.err||'not IPv6'));
+   else{if(c.p!=64&&c.p!=127&&c.p!=128)add('wn',n,'/'+c.p+' on '+ifc.name+': SLAAC needs /64');else add('ok',n,ifc.name+': '+f6(c.a)+'/'+c.p+' OK');if(cls(c)=='documentation')add('wn',n,'Documentation prefix in use (fine for a lab, not production)')}}
+  if(/^deny\s+(icmp|ipv6)\s+any\s+any/i.test(l)&&!permitIcmp&&/icmp/i.test(l))add('wn',n,'Blanket ICMP deny with no earlier permit: breaks NDP and path MTU discovery');
+  if(/^deny\s+ipv6\s+any\s+any/i.test(l))add('ok',n,'Explicit default deny present')});
+ fin();
+ if(anyV6&&!uni)add('er',0,'IPv6 addresses configured but "ipv6 unicast-routing" is missing');
+ if(uni)add('ok',0,'IPv6 routing enabled');
+ if(!anyV6)add('wn',0,'No IPv6 addresses found in this config');
+ const bad=F.filter(f=>f[0]=='er').length,wn=F.filter(f=>f[0]=='wn').length;
+ out.appendChild(el('p',bad+' failure(s), '+wn+' warning(s)','sum'));
+ F.sort((a,b)=>'er wn ok'.indexOf(a[0])-'er wn ok'.indexOf(b[0])).forEach(f=>{const d=el('div',null,'f');d.appendChild(el('b',{er:'FAIL',wn:'WARN',ok:'OK'}[f[0]],f[0]));d.appendChild(el('span',(f[1]?'Line '+f[1]+': ':'')+f[2]));out.appendChild(d)})}
+
+const NAMES=['Address check','Dual-stack map','Checklist','Config check'];
+NAMES.forEach((n,i)=>{const b=el('button',n);b.setAttribute('role','tab');b.setAttribute('aria-selected',i==0);b.onclick=()=>{NAMES.forEach((_,j)=>{$('s'+j).className=j==i?'on':'';$('tabs').children[j].setAttribute('aria-selected',j==i)})};$('tabs').appendChild(b)});
+$('s0').className='on';
+$('b1').onclick=runCheck;$('b2').onclick=runPlan;$('b3').onclick=report;$('b4').onclick=runCfg;
+drawSteps();report();runCheck();
+</script></body></html>

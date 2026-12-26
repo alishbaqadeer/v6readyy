@@ -1,0 +1,13 @@
+BR-R2#show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.99.0.2       YES manual up                    up
+GigabitEthernet0/1     192.168.50.1    YES manual up                    up
+GigabitEthernet0/2     unassigned      YES unset  administratively down down
+BR-R2#show ipv6 interface brief
+GigabitEthernet0/0     [up/up]
+    FE80::2
+GigabitEthernet0/1     [up/up]
+    FE80::1
+    2001:DB8:1000:50::1
+GigabitEthernet0/2     [administratively down/down]
+    unassigned

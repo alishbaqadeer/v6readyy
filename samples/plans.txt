@@ -1,0 +1,8 @@
+Office LAN, 192.168.10.0/24
+Servers, 10.20.0.0/22
+Guest wifi, 192.168.30.5/24
+Office LAN v6, 2001:db8:1000:10::/64
+Servers v6, 2001:db8:1000:20::/64
+Mgmt v6, 2001:db8:1000:30::/80
+Lab ULA, fd12:3456:789a::/48
+Overlap test, 2001:db8:1000:10::/60

@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local data and secrets: never commit these
+instance/
+*.sqlite
+*.db
+.env
+*.env
+
+# Node (the built frontend in frontend/dist IS committed)
+node_modules/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Keep the built frontend (the server has no Node.js)
+!frontend/dist/
