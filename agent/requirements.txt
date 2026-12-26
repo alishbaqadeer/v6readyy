@@ -1,0 +1,3 @@
+# The agent needs only the Python standard library.
+# Install this only if you use --ssh to pull configs from Cisco devices:
+netmiko>=4.4
