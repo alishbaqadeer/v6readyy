@@ -65,7 +65,7 @@ def create_app(env=None, **overrides):
 def _register_errors(app):
     @app.errorhandler(CSRFError)
     def csrf_error(e):
-        return jsonify(error="Security token missing or expired. Reload the page."), 400
+        return jsonify(error=f"Security check failed: {e.description} Reload the page and try again."), 400
 
     @app.errorhandler(HTTPException)
     def http_error(e):

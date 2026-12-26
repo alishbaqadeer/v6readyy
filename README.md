@@ -100,7 +100,7 @@ The app needs no outbound internet from the server: DNS-over-HTTPS and the IPv6 
 - CSRF tokens on every browser change request; the agent endpoint uses bearer tokens (only their SHA-256 hash is stored; revocable) and is rate-limited.
 - Upload limits: 1 MB for text imports and agent uploads, 5 MB for captures; input validated and size-capped.
 - Output is rendered as text by React (no `dangerouslySetInnerHTML`); CSV export neutralises spreadsheet formulas.
-- Content-Security-Policy: `default-src 'self'`, no inline scripts or styles; `connect-src` allows only the DNS-over-HTTPS (cloudflare-dns.com, dns.google) and IPv6-test (ipify.org) services. Plus HSTS, nosniff, frame-ancestors none, no-referrer.
+- Content-Security-Policy: `default-src 'self'`, no inline scripts or styles; `connect-src` allows only the DNS-over-HTTPS (cloudflare-dns.com, dns.google) and IPv6-test (ipify.org) services. Plus HSTS, nosniff, frame-ancestors none, and a same-origin referrer policy (the browser never sends your page address to outside services).
 - Secrets live in `.env` / environment variables, never in git. Configs are cleaned of secrets before saving; captures are never stored.
 
 ## Limitations

@@ -31,7 +31,9 @@ def csp_header():
 def add_security_headers(resp):
     resp.headers.setdefault("Content-Security-Policy", csp_header())
     resp.headers["X-Content-Type-Options"] = "nosniff"
-    resp.headers["Referrer-Policy"] = "no-referrer"
+    # same-origin: the browser sends the Referer only to this site (Flask-WTF's
+    # CSRF check needs it on HTTPS) and never to outside services.
+    resp.headers["Referrer-Policy"] = "same-origin"
     resp.headers["X-Frame-Options"] = "DENY"
     resp.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
     if current_app.config.get("HTTPS"):
